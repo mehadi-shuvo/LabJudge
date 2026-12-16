@@ -7,7 +7,8 @@ It manages examinations, questions, test cases, student submissions, local
 evaluation runs, detailed results, analytics, archives, and CSV exports from a
 Bash command-line interface.
 
-**Current release:** 2.2.0
+**Current application release:** 2.2.0  
+**Debian distribution package:** 1.0.0
 
 ## Product overview
 
@@ -51,20 +52,20 @@ scripts/build-deb.sh
 The output is:
 
 ```text
-dist/labjudge_2.2.0_all.deb
+dist/labjudge_1.0.0_all.deb
 ```
 
 Inspect the package before installation:
 
 ```bash
-dpkg-deb --info dist/labjudge_2.2.0_all.deb
-dpkg-deb --contents dist/labjudge_2.2.0_all.deb
+dpkg-deb --info dist/labjudge_1.0.0_all.deb
+dpkg-deb --contents dist/labjudge_1.0.0_all.deb
 ```
 
 Install it with Debian’s package manager:
 
 ```bash
-sudo apt install ./dist/labjudge_2.2.0_all.deb
+sudo apt install ./dist/labjudge_1.0.0_all.deb
 ```
 
 The package installs application files under `/usr/lib/labjudge/` and exposes:
@@ -99,7 +100,7 @@ No installation is required for development or demonstrations:
 Installed usage stores user data under:
 
 ```text
-${XDG_DATA_HOME:-$HOME/.local/share}/labjudge/
+$HOME/LabJudge/
 ```
 
 Repository usage stores data inside the project directory unless a workspace is
