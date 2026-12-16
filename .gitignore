@@ -10,6 +10,16 @@
 /logs/*
 !/logs/.gitkeep
 
+# Archives, Debian build output, and accidental package staging artifacts
+/Archives/*
+/dist/
+/-/
+.restore.*
+*.deb
+
+# Imported student answers are local user data
+/Exams/*/submissions/
+
 # Compiled binaries
 *.out
 *.o
