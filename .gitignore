@@ -1,0 +1,31 @@
+# Generated results
+/Results/*
+!/Results/.gitkeep
+
+# Temporary execution files
+/temp/*
+!/temp/.gitkeep
+
+# Evaluation logs
+/logs/*
+!/logs/.gitkeep
+
+# Compiled binaries
+*.out
+*.o
+*.exe
+*.bin
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
