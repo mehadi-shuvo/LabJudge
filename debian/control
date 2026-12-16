@@ -1,0 +1,10 @@
+Package: labjudge
+Version: 2.2.0
+Section: education
+Priority: optional
+Architecture: all
+Maintainer: LabJudge Maintainers <labjudge@localhost>
+Depends: bash, coreutils, gcc, g++, awk, diffutils, tar
+Description: Local programming lab examination and assessment system
+ LabJudge is a lightweight Bash-based examination manager and trusted-local
+ automated assessment system for C, C++, and Bash submissions.
