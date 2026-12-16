@@ -16,7 +16,7 @@ if [[ -n "$REQUESTED_WORKSPACE" ]]; then
         *) PROJECT_ROOT="$PWD/$REQUESTED_WORKSPACE";;
     esac
 elif [[ "$APP_ROOT" == /usr/lib/labjudge || "$APP_ROOT" == */lib/labjudge ]]; then
-    PROJECT_ROOT="${LABJUDGE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/labjudge}"
+    PROJECT_ROOT="${LABJUDGE_DATA_DIR:-$HOME/LabJudge}"
     mkdir -p "$PROJECT_ROOT"
 else
     PROJECT_ROOT="$APP_ROOT"
