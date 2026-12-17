@@ -7,7 +7,9 @@ declare -gA SCORING_RESULT=()
 declare -g SCORING_COMPILE_STATUS='' SCORING_COMPILE_MARKS=0 SCORING_TEST_CASE_MARKS=0
 declare -g SCORING_TOTAL_OBTAINED=0 SCORING_TOTAL_MARKS=0 SCORING_PERCENTAGE='0.00' SCORING_STATUS=''
 
-scoring_error() { printf 'Error: %s\n' "$*" >&2; }
+scoring_error() {
+    printf 'Error: %s\n' "$*" >&2
+}
 
 validate_marking_config() {
     local key value remainder i total_cases

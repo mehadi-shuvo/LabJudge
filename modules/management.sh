@@ -3,11 +3,38 @@ set -euo pipefail
 
 # Filesystem management helpers. All names are deliberately narrower than a
 # shell identifier and are resolved below the application-managed roots.
-management_error() { printf 'Error: %s\n' "$*" >&2; }
-managed_name() { [[ "${1:-}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$ && "${1:-}" != . && "${1:-}" != .. ]]; }
-managed_exam_dir() { local n=${1:-}; managed_name "$n" || return 1; printf '%s/%s' "${EXAM_ROOT:-${PROJECT_ROOT:-.}/Exams}" "$n"; }
-managed_question_dir() { local e=${1:-} q=${2:-}; [[ "$q" =~ ^(QuestionsNo-|Question-)?[0-9]+$ ]] || return 1; q=${q#QuestionsNo-}; q=${q#Question-}; printf '%s/QuestionsNo-%s' "$(managed_exam_dir "$e")" "$q"; }
-ensure_managed_dir() { local p=${1:-}; [[ -n "$p" && "$p" != / && "$p" != *..* && "$p" != *$'\n'* ]] || return 1; mkdir -p -- "$p"; }
+management_error() {
+    printf 'Error: %s\n' "$*" >&2
+}
+
+managed_name() {
+    [[ "${1:-}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$ \
+        && "${1:-}" != . && "${1:-}" != .. ]]
+}
+
+managed_exam_dir() {
+    local name=${1:-}
+
+    managed_name "$name" || return 1
+    printf '%s/%s' "${EXAM_ROOT:-${PROJECT_ROOT:-.}/Exams}" "$name"
+}
+
+managed_question_dir() {
+    local exam=${1:-}
+    local question=${2:-}
+
+    [[ "$question" =~ ^(QuestionsNo-|Question-)?[0-9]+$ ]] || return 1
+    question=${question#QuestionsNo-}
+    question=${question#Question-}
+    printf '%s/QuestionsNo-%s' "$(managed_exam_dir "$exam")" "$question"
+}
+
+ensure_managed_dir() {
+    local path=${1:-}
+
+    [[ -n "$path" && "$path" != / && "$path" != *..* && "$path" != *$'\n'* ]] || return 1
+    mkdir -p -- "$path"
+}
 
 exam_create() {
     local name=${1:-} dir; managed_name "$name" || { management_error 'invalid examination name'; return 1; }

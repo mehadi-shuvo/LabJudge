@@ -7,9 +7,21 @@ declare -g COMPILE_STATUS='' COMPILE_OUTPUT='' COMPILE_ERROR='' COMPILED_BINARY=
 declare -g SHELL_SUBMISSION=''
 declare -g EXECUTION_STATUS='' EXECUTION_STDOUT='' EXECUTION_STDERR='' EXECUTION_EXIT_CODE='' EXECUTION_OUTPUT_DIR='' EXECUTION_DURATION_MS=''
 
-execution_error() { printf 'Error: %s\n' "$*" >&2; }
-execution_timeout() { local v=${QUESTION_CONFIG[TIME_LIMIT]:-2}; [[ "$v" =~ ^[1-9][0-9]*$ ]] && printf '%ss' "$v" || printf '2s'; }
-execution_memory_kb() { local v=${QUESTION_CONFIG[MEMORY_LIMIT_MB]:-128}; [[ "$v" =~ ^[1-9][0-9]*$ ]] && printf '%s' "$((10#$v * 1024))" || printf '131072'; }
+execution_error() {
+    printf 'Error: %s\n' "$*" >&2
+}
+
+execution_timeout() {
+    local value=${QUESTION_CONFIG[TIME_LIMIT]:-2}
+
+    [[ "$value" =~ ^[1-9][0-9]*$ ]] && printf '%ss' "$value" || printf '2s'
+}
+
+execution_memory_kb() {
+    local value=${QUESTION_CONFIG[MEMORY_LIMIT_MB]:-128}
+
+    [[ "$value" =~ ^[1-9][0-9]*$ ]] && printf '%s' "$((10#$value * 1024))" || printf '131072'
+}
 
 compile_submission() {
     local source=${1:-} build_dir=${2:-${TMPDIR:-/tmp}/labjudge-build-$$}

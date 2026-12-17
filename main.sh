@@ -58,21 +58,64 @@ EOF
 
 list_exams() {
     local directory found=0
-    [[ -d "$EXAM_ROOT" ]] || { printf 'Error: examination directory not found: %s\n' "$EXAM_ROOT" >&2; return 1; }
-    for directory in "$EXAM_ROOT"/*; do if [[ -d "$directory" && ! -L "$directory" ]]; then printf '%s\n' "${directory##*/}"; found=1; fi; done
+
+    [[ -d "$EXAM_ROOT" ]] || {
+        printf 'Error: examination directory not found: %s\n' "$EXAM_ROOT" >&2
+        return 1
+    }
+
+    for directory in "$EXAM_ROOT"/*; do
+        if [[ -d "$directory" && ! -L "$directory" ]]; then
+            printf '%s\n' "${directory##*/}"
+            found=1
+        fi
+    done
+
     (( found )) || printf 'No examinations found.\n'
     return 0
 }
 
 interactive_menu() {
-    ACTIVE_EXAM=''; ACTIVE_QUESTION=''; CURRENT_MENU='Main Menu'
-    ui_rule() { printf '%s\n' '============================================================'; }
-    ui_header() { printf '\n'; ui_rule; printf '%30s\n' 'LabJudge'; printf '%30s\n' 'Automated Programming Lab Assessment'; ui_rule; [[ "$CURRENT_MENU" != 'Main Menu' ]] && printf 'Section: %s\n' "$CURRENT_MENU"; [[ -n "$ACTIVE_EXAM" ]] && printf 'Examination: %s\n' "$ACTIVE_EXAM"; [[ -n "$ACTIVE_QUESTION" ]] && printf 'Question: %s\n' "$ACTIVE_QUESTION"; printf '\n'; }
-    ui_ok() { printf '[OK] %s\n' "$*"; }
-    ui_warn() { printf '[WARNING] %s\n' "$*"; }
-    ui_error() { printf '[ERROR] %s\n' "$*" >&2; }
+    ACTIVE_EXAM=''
+    ACTIVE_QUESTION=''
+    CURRENT_MENU='Main Menu'
+
+    ui_rule() {
+        printf '%s\n' '============================================================'
+    }
+
+    ui_header() {
+        printf '\n'
+        ui_rule
+        printf '%30s\n' 'LabJudge'
+        printf '%30s\n' 'Automated Programming Lab Assessment'
+        ui_rule
+        [[ "$CURRENT_MENU" != 'Main Menu' ]] && printf 'Section: %s\n' "$CURRENT_MENU"
+        [[ -n "$ACTIVE_EXAM" ]] && printf 'Examination: %s\n' "$ACTIVE_EXAM"
+        [[ -n "$ACTIVE_QUESTION" ]] && printf 'Question: %s\n' "$ACTIVE_QUESTION"
+        printf '\n'
+    }
+
+    ui_ok() {
+        printf '[OK] %s\n' "$*"
+    }
+
+    ui_warn() {
+        printf '[WARNING] %s\n' "$*"
+    }
+
+    ui_error() {
+        printf '[ERROR] %s\n' "$*" >&2
+    }
+
     pause_read() { return 0; }
-    confirm_action() { local answer; printf '%s [y/N]: ' "$1"; IFS= read -r answer || return 1; [[ "$answer" == y || "$answer" == Y ]]; }
+    confirm_action() {
+        local answer
+
+        printf '%s [y/N]: ' "$1"
+        IFS= read -r answer || return 1
+        [[ "$answer" == y || "$answer" == Y ]]
+    }
     select_exam() { local -a a=() d; local n i; for d in "$EXAM_ROOT"/*; do [[ -d "$d" && ! -L "$d" ]] && a+=("${d##*/}"); done; ((${#a[@]})) || { ui_warn 'No examinations found.'; return 1; }; printf 'Select examination (B=back):\n'; for i in "${!a[@]}"; do printf '%d) %s\n' "$((i+1))" "${a[$i]}"; done; printf 'Choice: '; IFS= read -r n || return 1; [[ "$n" == B || "$n" == b ]] && return 1; [[ "$n" =~ ^[0-9]+$ ]] && (( n >= 1 && n <= ${#a[@]} )) || { ui_error 'Invalid examination.'; return 1; }; ACTIVE_EXAM=${a[$((n-1))]}; ACTIVE_QUESTION=''; ui_ok "Active examination: $ACTIVE_EXAM"; }
     require_exam() { [[ -n "$ACTIVE_EXAM" && -d "$EXAM_ROOT/$ACTIVE_EXAM" && ! -L "$EXAM_ROOT/$ACTIVE_EXAM" ]] || { ui_warn 'Select an examination first.'; select_exam; }; }
     select_question() { require_exam || return 1; local -a a=() d; local n i; for d in "$EXAM_ROOT/$ACTIVE_EXAM"/QuestionsNo-*; do [[ -d "$d" && ! -L "$d" ]] && a+=("${d##*/}"); done; ((${#a[@]})) || { ui_warn 'No questions found.'; return 1; }; printf 'Select question (B=back):\n'; for i in "${!a[@]}"; do printf '%d) %s\n' "$((i+1))" "${a[$i]}"; done; printf 'Choice: '; IFS= read -r n || return 1; [[ "$n" == B || "$n" == b ]] && return 1; [[ "$n" =~ ^[0-9]+$ ]] && (( n >= 1 && n <= ${#a[@]} )) || { ui_error 'Invalid question.'; return 1; }; ACTIVE_QUESTION=${a[$((n-1))]}; ui_ok "Active question: $ACTIVE_QUESTION"; }

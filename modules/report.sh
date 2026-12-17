@@ -6,7 +6,9 @@ declare -gA SCORING_RESULT=()
 declare -g RESULTS_DIRECTORY=''
 declare -g REPORT_FILE=''
 
-report_error() { printf 'Error: %s\n' "$*" >&2; }
+report_error() {
+    printf 'Error: %s\n' "$*" >&2
+}
 
 initialize_results_directory() {
     local exam_name=${1:-} base_dir=${2:-${PROJECT_ROOT:-.}/Results}

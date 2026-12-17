@@ -4,21 +4,55 @@ set -euo pipefail
 analytics_error() { printf 'Error: %s\n' "$*" >&2; }
 analytics_separator() { printf '%s\n' '------------------------------------------------------------'; }
 analytics_status_display() {
-    local row_status=${1:-Unknown} label=${1:-Unknown}
-    case "$row_status" in PASS) label='Accepted';; FAIL|WRONG_ANSWER) label='Wrong Answer';; COMPILE_ERROR) label='Compilation Error';; SYNTAX_ERROR) label='Syntax Error';; RUNTIME_ERROR) label='Runtime Error';; TIMEOUT) label='Timeout';; esac
+    local row_status=${1:-Unknown}
+    local label=${1:-Unknown}
+
+    case "$row_status" in
+        PASS) label='Accepted' ;;
+        FAIL|WRONG_ANSWER) label='Wrong Answer' ;;
+        COMPILE_ERROR) label='Compilation Error' ;;
+        SYNTAX_ERROR) label='Syntax Error' ;;
+        RUNTIME_ERROR) label='Runtime Error' ;;
+        TIMEOUT) label='Timeout' ;;
+    esac
+
     if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
-        case "$row_status" in PASS) printf '\033[32m%s\033[0m' "$label";; PARTIAL) printf '\033[33m%s\033[0m' "$label";; *) printf '\033[31m%s\033[0m' "$label";; esac
-    else printf '%s' "$label"; fi
+        case "$row_status" in
+            PASS) printf '\033[32m%s\033[0m' "$label" ;;
+            PARTIAL) printf '\033[33m%s\033[0m' "$label" ;;
+            *) printf '\033[31m%s\033[0m' "$label" ;;
+        esac
+    else
+        printf '%s' "$label"
+    fi
 }
 display_question_results() {
-    local file=${1:-} student _ language obtained total row_status
-    [[ -f "$file" ]] || { analytics_error 'result report not found'; return 1; }
-    analytics_separator; printf '%-18s %-10s %-12s %-12s %s\n' 'Student ID' 'Language' 'Obtained' 'Total' 'Status'; analytics_separator
+    local file=${1:-}
+    local student _ language obtained total row_status
+
+    [[ -f "$file" ]] || {
+        analytics_error 'result report not found'
+        return 1
+    }
+
+    analytics_separator
+    printf '%-18s %-10s %-12s %-12s %s\n' \
+        'Student ID' 'Language' 'Obtained' 'Total' 'Status'
+    analytics_separator
+
     while IFS=, read -r student language obtained total row_status; do
         [[ "$student" == Student_ID ]] && continue
-        student=${student//\"/}; language=${language//\"/}; obtained=${obtained//\"/}; total=${total//\"/}; row_status=${row_status//\"/}
-        printf '%-18s %-10s %6s       %6s       ' "$student" "$language" "$obtained" "$total"; analytics_status_display "$row_status"; printf '\n'
+        student=${student//\"/}
+        language=${language//\"/}
+        obtained=${obtained//\"/}
+        total=${total//\"/}
+        row_status=${row_status//\"/}
+        printf '%-18s %-10s %6s       %6s       ' \
+            "$student" "$language" "$obtained" "$total"
+        analytics_status_display "$row_status"
+        printf '\n'
     done < "$file"
+
     analytics_separator
 }
 display_detailed_results() {

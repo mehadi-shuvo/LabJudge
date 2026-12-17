@@ -5,14 +5,24 @@ declare -ga TEST_CASE_IDS=() TEST_CASE_INPUTS=() TEST_CASE_OUTPUTS=()
 declare -gA TEST_CASE_STATUS=() TEST_CASE_ERROR=() TEST_CASE_DURATION_MS=() TEST_CASE_EXIT_STATUS=()
 declare -g EVALUATION_TOTAL=0 EVALUATION_PASSED=0 EVALUATION_FAILED=0 EVALUATION_OUTPUT_DIR=''
 
-evaluator_error() { printf 'Error: %s\n' "$*" >&2; }
+evaluator_error() {
+    printf 'Error: %s\n' "$*" >&2
+}
 
 discover_test_cases() {
     local question_dir=${1:-} test_dir i count
-    TEST_CASE_IDS=(); TEST_CASE_INPUTS=(); TEST_CASE_OUTPUTS=()
-    [[ -v 'QUESTION_CONFIG[TEST_CASES]' ]] || { evaluator_error 'question configuration is not loaded'; return 1; }
+    TEST_CASE_IDS=()
+    TEST_CASE_INPUTS=()
+    TEST_CASE_OUTPUTS=()
+    [[ -v 'QUESTION_CONFIG[TEST_CASES]' ]] || {
+        evaluator_error 'question configuration is not loaded'
+        return 1
+    }
     test_dir="$question_dir/testcases"; count=${QUESTION_CONFIG[TEST_CASES]}
-    [[ -d "$test_dir" ]] || { evaluator_error "testcases directory missing: $test_dir"; return 1; }
+    [[ -d "$test_dir" ]] || {
+        evaluator_error "testcases directory missing: $test_dir"
+        return 1
+    }
     for ((i=1; i<=10#$count; i++)); do
         [[ -f "$test_dir/input$i.txt" && -r "$test_dir/input$i.txt" ]] || { evaluator_error "missing input test case: $i"; return 1; }
         [[ -f "$test_dir/output$i.txt" && -r "$test_dir/output$i.txt" ]] || { evaluator_error "missing expected output: $i"; return 1; }

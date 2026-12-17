@@ -4,7 +4,9 @@ set -euo pipefail
 declare -gA QUESTION_CONFIG=()
 declare -g SELECTED_QUESTION=''
 
-question_error() { printf 'Error: %s\n' "$*" >&2; }
+question_error() {
+    printf 'Error: %s\n' "$*" >&2
+}
 
 list_questions() {
     local exam_dir=${1:-} question found=0

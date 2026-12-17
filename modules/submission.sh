@@ -7,7 +7,9 @@ declare -ga VALID_SUBMISSIONS=()
 declare -ga INVALID_SUBMISSIONS=()
 declare -ga DUPLICATE_STUDENT_IDS=()
 
-submission_error() { printf 'Error: %s\n' "$*" >&2; }
+submission_error() {
+    printf 'Error: %s\n' "$*" >&2
+}
 
 list_submissions() {
     local question_dir=${1:-} submission_dir file filename
